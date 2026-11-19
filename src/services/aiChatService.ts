@@ -12,7 +12,7 @@ export type ConversationMessage = {
   content: string;
 };
 
-export async function processChatMessage(message: string, conversationHistory: ConversationMessage[] = []): Promise<AIAction> {
+export  function processChatMessage(message: string, conversationHistory: ConversationMessage[] = []): Promise<AIAction> {
   const tasks = getAITasks();
   console.log("Retrieved tasks from database:", tasks);
   return askGemini(conversationHistory, message, tasks, getTodayDateSQL());

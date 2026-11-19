@@ -1,5 +1,20 @@
-import { AITask } from "@/types/aiTask";
-import { ConversationMessage } from "./aiChatService";
+// Server-side copy of your prompt. Types are defined here because this file
+// runs on Supabase (Deno) and cannot import from your app's "@/..." paths.
+export type AITask = {
+  id: number;
+  title: string;
+  time: string;
+  endTime: string;
+  date: string;
+  category: string;
+  completed: number;
+  isImportant: number;
+};
+
+export type ConversationMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
 
 type PromptProps = {
   message: string;
