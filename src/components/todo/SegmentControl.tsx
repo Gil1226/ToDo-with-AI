@@ -5,6 +5,7 @@ type Segment = "active" | "history"
 type Props = {
     segment: Segment
     setSegment: (value: Segment) => void
+    setActiveCategory: React.Dispatch<React.SetStateAction<string>>
 }
 
 const OPTIONS: { key: Segment, label: string }[] = [
@@ -12,15 +13,18 @@ const OPTIONS: { key: Segment, label: string }[] = [
   { key: "history", label: "History" },
 ]
 
-export default function SegmentControl({segment, setSegment}: Props) {
-
+export default function SegmentControl({segment, setSegment, setActiveCategory}: Props) {
+    const clickedOption = (option: Segment) => {
+        setSegment(option); 
+        setActiveCategory("All");
+    }
     return(
         <View style={styles.container}> 
             {OPTIONS.map((option) => (
                 <Pressable 
                     key={option.key}
                     style={[styles.tab, segment == option.key && styles.selectedTab]}
-                    onPress={() => setSegment(option.key)} 
+                    onPress={() => clickedOption(option.key)} 
                     accessibilityRole="button"
                     accessibilityState={{ selected: segment === option.key }}   
                 >

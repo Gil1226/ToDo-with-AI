@@ -1,6 +1,7 @@
 import { Task } from "@/types/taskType";
 import { getTodayDateSQL } from "@/utility/dateFormat";
 import { db } from "./database";
+import { scheduleTaskReminder, cancelTaskReminder } from "@/services/notificationServices";
 
 export function fetchAllTasks() {
   const tasks = db.getAllSync<Task>(`SELECT * FROM tasks ORDER BY date ASC, time ASC`);
@@ -63,7 +64,7 @@ export function createTask(
   category: string,
   isImportantValue: number
 ) {
-  db.runSync(
+  const result = db.runSync(
     `INSERT INTO tasks (title, time, endTime, date, category, isImportant) 
                 VALUES (?, ?, ?, ?, ?, ?)`,
     title,
@@ -74,20 +75,40 @@ export function createTask(
     isImportantValue,
   );
   console.log("Task created successfully.");
+
+  void scheduleTaskReminder({
+    id: result.lastInsertRowId,
+    title,
+    date,
+    time,
+    endTime,
+    completed: 0,
+  });
 }
 
 
+function rescheduleReminderFor(taskId: number) {
+  const task = db.getFirstSync<Task>(
+    `SELECT id, title, date, time, endTime, completed FROM tasks WHERE id = ?`,
+    taskId,
+  );
+  if (task) void scheduleTaskReminder(task);
+}
 
 export function updateTask(date: string, time: string, endTime: string, taskId: number, isImportant: number) {
-  return db.runSync(
+  const result = db.runSync(
     `UPDATE tasks SET date = ?, time = ?, endTime = ?, isImportant = ?
       WHERE id = ? AND completed = 0`,
     date,
     time,
     endTime,
+    isImportant,
     taskId,
-    isImportant
   );
+  if (result.changes > 0) {
+    rescheduleReminderFor(taskId);
+  }
+  return result;
 } 
 
 export function updateCompleted(id: number, completed: boolean) {
@@ -96,6 +117,12 @@ export function updateCompleted(id: number, completed: boolean) {
     completed ? 1 : 0,
     id,
   );
+
+  if (completed) {
+    void cancelTaskReminder(id);
+  } else {
+    rescheduleReminderFor(id);
+  }
 }
 
 

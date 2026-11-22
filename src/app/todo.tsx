@@ -29,21 +29,24 @@ export default function todo() {
       
         {segment == "active" ?
           <ScrollView >
-            <SegmentControl segment={segment} setSegment={setSegment}/>
+            <SegmentControl segment={segment} setSegment={setSegment} setActiveCategory={setActiveCategory}/>
             <CategoryFilter fetchedCategories={distinctCategory()} onSelectCategory={setActiveCategory}/>
             <TodayTodo activeCategory={activeCategory} setShowUpdateTaskForm={setShowUpdateTaskForm} setTask={setTask}/>
             <UpcomingTodo activeCategory={activeCategory} setShowUpdateTaskForm={setShowUpdateTaskForm} setTask={setTask}/>
           </ScrollView>
           :
           <ScrollView>
-            <SegmentControl segment={segment} setSegment={setSegment}/>
+            <SegmentControl segment={segment} setSegment={setSegment} setActiveCategory={setActiveCategory}/>
             <HistoryTodo setShowUpdateTaskForm={setShowUpdateTaskForm} setTask={setTask}/>
           </ScrollView>
         }
             
       
       {!showCreateTaskForm ?
+      <>
         <CreateTasksBtn setShowCreateTaskForm={setShowCreateTaskForm}/>
+        <AIChatbotBtn onPress={() => setShowAIChatbot(true)}/>
+      </>
       : 
         <CreateTaskForm setShowCreateTaskForm={setShowCreateTaskForm}/>
       }
@@ -52,7 +55,7 @@ export default function todo() {
         <UpdateTaskForm setShowUpdateTaskForm={setShowUpdateTaskForm} task={task}/>
       )}
       
-      <AIChatbotBtn onPress={() => setShowAIChatbot(true)}/>
+      
       <AIChatbotModal visible={showAIChatbot} onClose={() => setShowAIChatbot(false)}/>
     </View>
   );

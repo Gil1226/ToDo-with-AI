@@ -1,10 +1,3 @@
-// supabase/functions/ask-gemini/index.ts
-//
-// The "waiter" between your app and Gemini.
-//  - The Gemini key lives here as a secret (GEMINI_API_KEY), never in the app.
-//  - Supabase checks the caller's token before this code runs (verify_jwt is on by default).
-//  - Each user is limited to 30 AI requests per hour (see sql/ai_usage.sql).
-//  - The big prompt is built here, so it stays private.
 import {
   prompt,
   type AITask,
@@ -14,13 +7,11 @@ import {
 
 const MODEL = "gemini-3.5-flash-lite";
 
-// Limits so nobody can send huge requests through your function.
 const MAX_MESSAGE_CHARS = 1000;
 const MAX_HISTORY_MESSAGES = 10;
 const MAX_TASKS = 100;
 const MAX_FIELD_CHARS = 200;
 
-// CORS is only needed if you run the app on web (expo start --web).
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -37,7 +28,6 @@ function json(body: unknown, status = 200) {
 const clip = (value: unknown, max = MAX_FIELD_CHARS) =>
   typeof value === "string" ? value.slice(0, max) : "";
 
-// Keep only the fields we expect, so the client can't smuggle extra data into the prompt.
 function cleanTasks(input: unknown): AITask[] {
   if (!Array.isArray(input)) return [];
   return input.slice(0, MAX_TASKS).map((t: any) => ({
@@ -68,7 +58,6 @@ Deno.serve(async (req) => {
     return json({ error: "Method not allowed" }, 405);
   }
 
-  // 1. Read and validate what the app sent.
   let body: any;
   try {
     body = await req.json();
@@ -86,8 +75,6 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid date" }, 400);
   }
 
-  // 2. Rate limit: ask the database "is this user still under 30 requests this hour?"
-  //    We forward the caller's own token, so the database knows who is asking.
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const authorization = req.headers.get("Authorization");
   const apikey = req.headers.get("apikey");
@@ -116,7 +103,6 @@ Deno.serve(async (req) => {
     return json({ error: "Hourly AI limit reached" }, 429);
   }
 
-  // 3. Call Gemini with the secret key.
   const geminiKey = Deno.env.get("GEMINI_API_KEY");
   if (!geminiKey) {
     console.error("GEMINI_API_KEY secret is missing");
@@ -160,7 +146,7 @@ Deno.serve(async (req) => {
   });
 
   if (!geminiRes || !geminiRes.ok) {
-    // Log details on the server only. Don't send Google's raw error to the app.
+
     if (geminiRes) console.error("Gemini error:", geminiRes.status, await geminiRes.text());
     return json({ error: "AI service error" }, 502);
   }

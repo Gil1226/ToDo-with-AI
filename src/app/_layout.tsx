@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { TaskProvider } from "../context/taskContext";
 import { fetchAllTasks } from "@/database/taskFunction";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { setupNotifications, syncTaskReminders } from "@/services/notificationServices";
 
 export default function TabLayout() {
   useEffect(() => {
@@ -14,6 +15,12 @@ export default function TabLayout() {
     //createTask("Read a book", "21:00", "2026-10-22", "Personal");
 
     //createTask("Finish project", "14:00", "2026-10-22", "School");
+    (async () => {
+      const allowed = await setupNotifications();
+      if (allowed) {
+        await syncTaskReminders(fetchAllTasks());
+      }
+    })();
   }, [])
   return (
     <GestureHandlerRootView>
@@ -74,7 +81,7 @@ export default function TabLayout() {
                 <Ionicons
                   name={focused ? "grid" : "grid-outline"}
                   size={23}
-                  color={color}
+                  color={color as string}
                 />
               ),
             }}
@@ -93,7 +100,7 @@ export default function TabLayout() {
                       : "checkmark-circle-outline"
                   }
                   size={24}
-                  color={color}
+                  color={color as string}
                 />
               ),
             }}
