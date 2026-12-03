@@ -10,9 +10,10 @@ import AIChatbotBtn from '@/components/todo/AIChatbotBtn';
 import {Task} from '@/types/taskType';
 import { commonStyles } from '@/styles/common';
 import { CreateTaskForm } from '@/components/taskWork/CreateTaskForm';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { distinctCategory } from "@/database/taskFunction"
 import {UpdateTaskForm} from '@/components/taskWork/UpdateTaskForm';
+
 
 
 export default function todo() {
@@ -24,13 +25,22 @@ export default function todo() {
   
   const [showUpdateTaskForm, setShowUpdateTaskForm] = useState(false);
 
+  const categories = useMemo(() => {
+    try {
+      return distinctCategory();
+    } catch (error) {
+      console.warn('Failed to fetch categories:', error);
+      return [];
+    }
+  }, []);
+
   return (
     <View style={commonStyles.container}>
       
         {segment == "active" ?
           <ScrollView >
             <SegmentControl segment={segment} setSegment={setSegment} setActiveCategory={setActiveCategory}/>
-            <CategoryFilter fetchedCategories={distinctCategory()} onSelectCategory={setActiveCategory}/>
+            <CategoryFilter fetchedCategories={categories} onSelectCategory={setActiveCategory}/>
             <TodayTodo activeCategory={activeCategory} setShowUpdateTaskForm={setShowUpdateTaskForm} setTask={setTask}/>
             <UpcomingTodo activeCategory={activeCategory} setShowUpdateTaskForm={setShowUpdateTaskForm} setTask={setTask}/>
           </ScrollView>

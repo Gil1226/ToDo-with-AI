@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/styles/colors";
 import { TaskList } from "@/components/taskWork/TaskList";
 import { Task } from "@/types/taskType";
+import { updateCompleted } from "@/database/taskFunction";
 
 type AllTasksModalProps = {
   visible: boolean;
@@ -14,6 +15,7 @@ type AllTasksModalProps = {
   activeCategory?: string;
   onEditTask: (task: Task) => void;
   onDeleteTask: (task: Task) => void;
+  onToggleComplete?: (id: number, completed: boolean) => void;  
 };
 
 type SheetProps = Omit<AllTasksModalProps, "visible">;
@@ -35,8 +37,12 @@ function AllTasksSheet({
   activeCategory,
   onEditTask,
   onDeleteTask,
+  onToggleComplete,
 }: SheetProps) {
   const insets = useSafeAreaInsets();
+  const handleToggleComplete = async (id: number, completed: boolean) => {
+    onToggleComplete && await onToggleComplete(id, completed);     
+  };
 
   return (
     <View style={styles.container}>
@@ -75,6 +81,7 @@ function AllTasksSheet({
             onEditTask(task);
           }}
           onDeleteTask={onDeleteTask}
+          onToggleComplete={handleToggleComplete}
         />
       </ScrollView>
     </View>

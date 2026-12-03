@@ -7,6 +7,7 @@ import { useState } from "react";
 import { handleDeleteTask } from "@/utility/deleteFunction";
 import { handleEditTask } from "@/utility/updateFunction";
 import { Task } from "@/types/taskType";
+import { updateCompleted } from "@/database/taskFunction";
 import AllTasksModal from "./AllTaskModal";
 
 type UpcomingTaskProps = {
@@ -31,6 +32,11 @@ export default function UpcomingTodo({ activeCategory, setShowUpdateTaskForm, se
             (task) => task.category === activeCategory
     );
 
+  const handleToggleComplete = async (id: number, completed: boolean) => {
+    await updateCompleted(id, completed);
+    await updateUpcomingTask();
+  };
+
   return (
     <>
       <ScrollView style={todo.taskSeparator}>
@@ -45,7 +51,12 @@ export default function UpcomingTodo({ activeCategory, setShowUpdateTaskForm, se
           </Pressable>
         </View>  
           <View>  
-            <TaskList emptyMessage="No more upcoming task" allTask={filteredTasks.slice(0,5)} onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateUpcomingTask })} />
+            <TaskList emptyMessage="No more upcoming task" 
+                      allTask={filteredTasks.slice(0,5)} 
+                      onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} 
+                      onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateUpcomingTask })} 
+                      onToggleComplete={handleToggleComplete} 
+            />
           </View>
       </ScrollView>
       <AllTasksModal
@@ -57,6 +68,7 @@ export default function UpcomingTodo({ activeCategory, setShowUpdateTaskForm, se
         activeCategory={activeCategory}
         onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })}
         onDeleteTask={(task) => handleDeleteTask({ task, refresh: updateUpcomingTask })}
+        onToggleComplete={handleToggleComplete}
       />
     </>
   );

@@ -7,6 +7,7 @@ import { useHistoryTasks } from "@/context/taskContext";
 import { useState } from "react";
 import { handleDeleteTask } from "@/utility/deleteFunction";
 import { handleEditTask } from "@/utility/updateFunction";
+import { updateCompleted } from "@/database/taskFunction";
 
 type TodayTaskProps = {
   setShowUpdateTaskForm: React.Dispatch<React.SetStateAction<boolean>>;
@@ -26,12 +27,20 @@ export default function HistoryTodo({ setShowUpdateTaskForm, setTask }: TodayTas
         : historyTasks.filter(
             (task) => task.category === activeCategory
             );
-
+    const handleToggleComplete = async (id: number, completed: boolean) => {
+        await updateCompleted(id, completed);
+        await updateHistoryTask();
+    };
     return(
         <ScrollView>
             <SearchBar/>
             <CategoryFilter fetchedCategories={fetchedCategories} onSelectCategory={setActiveCategory}/>
-            <TaskList emptyMessage={"You don't have past Task"} allTask={filteredTasks}  onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateHistoryTask })}/>
+            <TaskList emptyMessage={"You don't have past Task"} 
+                      allTask={filteredTasks}  
+                      onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} 
+                      onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateHistoryTask })}
+                      onToggleComplete={handleToggleComplete}
+            />
         </ScrollView>
     );
 }

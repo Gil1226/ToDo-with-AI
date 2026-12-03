@@ -7,6 +7,7 @@ import { Task } from "@/types/taskType";
 import { useTodayTasks } from "@/context/taskContext";
 import { handleDeleteTask } from "@/utility/deleteFunction";
 import { handleEditTask } from "@/utility/updateFunction";
+import { updateCompleted } from "@/database/taskFunction";
 import AllTasksModal from "./AllTaskModal";
 
 type props = {
@@ -26,11 +27,12 @@ export default function TodayTodo({activeCategory, setShowUpdateTaskForm, setTas
 
   const filteredTasks = 
     activeCategory === "All" ? 
-      todayTasks 
-      :  todayTasks.filter(
-            (task) => task.category === activeCategory
-            );
+      todayTasks :  todayTasks.filter((task) => task.category === activeCategory);
 
+  const handleToggleComplete = async (id: number, completed: boolean) => {
+    await updateCompleted(id, completed);
+    await updateTodayTask();
+  };
 
   return (
     <>
@@ -46,7 +48,7 @@ export default function TodayTodo({activeCategory, setShowUpdateTaskForm, setTas
           </Pressable>
         </View>  
           <View>  
-            <TaskList emptyMessage="No task today, Enjoy your rest!" allTask={filteredTasks.slice(0,5)} onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateTodayTask })} />
+            <TaskList emptyMessage="No task today, Enjoy your rest!" allTask={filteredTasks.slice(0,5)} onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateTodayTask })} onToggleComplete={handleToggleComplete} />
           </View>
       </ScrollView>
 
@@ -59,6 +61,7 @@ export default function TodayTodo({activeCategory, setShowUpdateTaskForm, setTas
         activeCategory={activeCategory}
         onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })}
         onDeleteTask={(task) => handleDeleteTask({ task, refresh: updateTodayTask })}
+        onToggleComplete={handleToggleComplete}
       />
 
     </>

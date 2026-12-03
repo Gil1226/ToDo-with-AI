@@ -8,9 +8,10 @@ type TaskListProp = {
     allTask: Task[];
     onEditTask: (task: Task) => void;
     onDeleteTask: (task: Task) => void;
+    onToggleComplete: (id: number, completed: boolean) => void;
 }
 
-export function TaskList({emptyMessage, allTask, onEditTask, onDeleteTask} : TaskListProp){
+export function TaskList({emptyMessage, allTask, onEditTask, onDeleteTask, onToggleComplete} : TaskListProp){
 
     if (allTask.length === 0 ) {
         return <Text>{emptyMessage}</Text>;
@@ -25,7 +26,7 @@ export function TaskList({emptyMessage, allTask, onEditTask, onDeleteTask} : Tas
                         onEdit={() => onEditTask(task)}
                         onDelete={() => onDeleteTask(task)}
                     >
-                        <TaskCard {...task} />
+                        <TaskCard {...task} onToggleComplete={onToggleComplete} />
                     </TaskActionMenu>
                 ))}
             </View>

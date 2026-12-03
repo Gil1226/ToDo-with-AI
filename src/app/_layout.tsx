@@ -5,8 +5,10 @@ import { TaskProvider } from "../context/taskContext";
 import { fetchAllTasks } from "@/database/taskFunction";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { setupNotifications, syncTaskReminders } from "@/services/notificationServices";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     //createTask("Study React Native", "20:00", "2026-09-28", "Programming");
 
@@ -23,7 +25,7 @@ export default function TabLayout() {
     })();
   }, [])
   return (
-    <GestureHandlerRootView>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <TaskProvider>
         <Tabs
           screenOptions={{
@@ -47,15 +49,13 @@ export default function TabLayout() {
             tabBarInactiveTintColor: "#9CA3AF",
 
             tabBarStyle: {
-              height: 72,
+              height: 60 + insets.bottom,
               paddingTop: 6,
-              paddingBottom: 8,
+              paddingBottom: insets.bottom + 4,
 
               backgroundColor: "#EAE2D6",
-
               borderTopWidth: 1,
               borderTopColor: "#E5E7EB",
-
               elevation: 0,
               shadowOpacity: 0,
             },
