@@ -9,21 +9,40 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  
   useEffect(() => {
-    //createTask("Study React Native", "20:00", "2026-09-28", "Programming");
+    let isActive = true;
 
-    //createTask("Go to the gym", "17:00", "2026-09-26", "Fitness");
+    const initializeNotifications = async () => {
+      try {
+        const allowed = await setupNotifications();
 
-    //createTask("Read a book", "21:00", "2026-10-22", "Personal");
+        if (!allowed || !isActive) {
+          return;
+        }
+        const tasks = await fetchAllTasks();
 
-    //createTask("Finish project", "14:00", "2026-10-22", "School");
-    (async () => {
-      const allowed = await setupNotifications();
-      if (allowed) {
-        await syncTaskReminders(fetchAllTasks());
+        if (!isActive) {
+          return;
+        }
+
+        await syncTaskReminders(tasks);
+
+        console.log("Notifications initialized successfully.");
+
+      } catch (error) {
+        console.error("Notification initialization failed:", error);
       }
-    })();
-  }, [])
+    };
+
+    initializeNotifications();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <TaskProvider>

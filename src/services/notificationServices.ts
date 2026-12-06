@@ -88,7 +88,7 @@ export async function scheduleTaskReminder(task: ReminderTask) {
   try {
     await cancelTaskReminder(task.id);
 
-    if (task.completed) return;
+    if (Number(task.completed) === 1) return;
 
     const at = reminderDate(task.date, task[DEADLINE_FIELD]);
     
