@@ -5,8 +5,5 @@
     "source.sortMembers": "explicit"
   },
   "deno.enable": true,
-  "deno.enablePaths": [
-    "./supabase/functions"
-  ]
+  "deno.enablePaths": ["./supabase/functions"]
 }
-

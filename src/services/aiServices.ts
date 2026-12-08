@@ -39,7 +39,6 @@ export async function askGemini(
     throw new Error("The AI returned an empty response.");
   }
 
-  // ---- Everything below is your existing checking code, unchanged ----
 
   let action: AIAction;
 

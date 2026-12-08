@@ -124,6 +124,24 @@ export default function TabLayout() {
               ),
             }}
           />
+          <Tabs.Screen
+            name="grocery"
+            options={{
+              title: "Grocery",
+
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={
+                    focused
+                      ? "cart"
+                      : "cart-outline"
+                  }
+                  size={24}
+                  color={color as string}
+                />
+              ),
+            }}
+          />
         </Tabs>
       </TaskProvider>
     </GestureHandlerRootView>

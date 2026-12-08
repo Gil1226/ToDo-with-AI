@@ -99,8 +99,6 @@ export function CreateTaskForm({ setShowCreateTaskForm }: CreateTaskFormProps) {
   };
 
   return (
-    // The overlay itself is the keyboard-avoiding view: when the keyboard
-    // opens, the free space shrinks and the centered form moves up with it.
     <KeyboardAvoidingView
       style={styles.overlay}
       behavior={Platform.OS === "ios" ? "padding" : "height"}

@@ -14,7 +14,6 @@ export type ConversationMessage = {
 
 export  function processChatMessage(message: string, conversationHistory: ConversationMessage[] = []): Promise<AIAction> {
   const tasks = getAITasks();
-  console.log("Retrieved tasks from database:", tasks);
   return askGemini(conversationHistory, message, tasks, getTodayDateSQL());
 }
 

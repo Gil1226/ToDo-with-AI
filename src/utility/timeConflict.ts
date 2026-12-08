@@ -34,10 +34,7 @@ export function timeConflict({
     if (taskId !== undefined && task.id === taskId) {
       return false;
     }
-    
-     if (task.date !== selectedDate) {
-      return false;
-    }
+
 
     if (task.time == null || task.endTime == null) {
       return false;

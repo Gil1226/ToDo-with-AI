@@ -2,31 +2,15 @@ import {
   prompt,
   type AITask,
   type ConversationMessage
-} from "./temp.ts";
-
-
-const MODEL = "gemini-3.5-flash-lite";
+} from "./prompt.ts";
+import {corsHeaders, json, clip} from "../shared_function/http.ts";
+import { limiter } from "../shared_function/limmiter.ts";
+import { callGemini } from "../shared_function/gemini.ts";
 
 const MAX_MESSAGE_CHARS = 1000;
 const MAX_HISTORY_MESSAGES = 10;
 const MAX_TASKS = 100;
-const MAX_FIELD_CHARS = 200;
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
-
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
-}
-
-const clip = (value: unknown, max = MAX_FIELD_CHARS) =>
-  typeof value === "string" ? value.slice(0, max) : "";
 
 function cleanTasks(input: unknown): AITask[] {
   if (!Array.isArray(input)) return [];
@@ -75,86 +59,18 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid date" }, 400);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const authorization = req.headers.get("Authorization");
-  const apikey = req.headers.get("apikey");
+  const limitResult = await limiter(req);
 
-  if (!supabaseUrl || !authorization || !apikey) {
-    return json({ error: "Unauthorized" }, 401);
+  if (limitResult) {
+    return limitResult;
   }
 
-  const limitRes = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_ai_request`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey,
-      Authorization: authorization,
-    },
-    body: "{}",
-  });
-
-  if (!limitRes.ok) {
-    console.error("Rate limit check failed:", limitRes.status, await limitRes.text());
-    return json({ error: "Could not check usage limit" }, 500);
-  }
-
-  const allowed = await limitRes.json();
-  if (allowed !== true) {
-    return json({ error: "Hourly AI limit reached" }, 429);
-  }
-
-  const geminiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!geminiKey) {
-    console.error("GEMINI_API_KEY secret is missing");
-    return json({ error: "Server is not configured" }, 500);
-  }
-
-  const geminiRes = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": geminiKey,
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: prompt({
-                  message: message.trim(),
-                  conversationHistory: cleanHistory(body?.conversationHistory),
-                  tasks: cleanTasks(body?.tasks),
-                  today,
-                }),
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
-        },
-      }),
-      signal: AbortSignal.timeout(25_000),
-    },
-  ).catch((err) => {
-    console.error("Gemini request failed:", err);
-    return null;
-  });
-
-  if (!geminiRes || !geminiRes.ok) {
-
-    if (geminiRes) console.error("Gemini error:", geminiRes.status, await geminiRes.text());
-    return json({ error: "AI service error" }, 502);
-  }
-
-  const data = await geminiRes.json();
-  const text: string = (data.candidates?.[0]?.content?.parts ?? [])
-    .map((part: { text?: string }) => part.text ?? "")
-    .join("");
+  const text = await callGemini(prompt({
+    message: message.trim(),
+    conversationHistory: cleanHistory(body?.conversationHistory),
+    tasks: cleanTasks(body?.tasks),
+    today,
+  }));
 
   if (!text) {
     return json({ error: "Empty AI response" }, 502);
