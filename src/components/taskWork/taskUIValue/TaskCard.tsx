@@ -27,7 +27,7 @@ export const TaskCard = memo(function TaskCard({
   };
 
   return (
-    <View style={styles.wholeContainer}>
+    <View style={[styles.wholeContainer, styles.borderBottom]}>
       <Pressable
         style={[
           styles.checkbox,
@@ -89,6 +89,12 @@ export const TaskCard = memo(function TaskCard({
 });
 
 const styles = StyleSheet.create({
+  borderBottom: {
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#E0E0E0",
+    marginBottom: 3,
+    paddingBottom: 3,
+  },
   wholeContainer: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,33 +1,38 @@
+import { useTodayTasks } from "@/context/taskContext";
+import { updateCompleted } from "@/database/taskFunction";
 import { commonStyles } from "@/styles/common";
 import { todo } from "@/styles/todoStyles";
-import { ScrollView, StyleSheet, Text, View, Pressable, Modal } from "react-native";
-import { TaskList } from "../taskWork/TaskList";
-import { useState } from "react";  
 import { Task } from "@/types/taskType";
-import { useTodayTasks } from "@/context/taskContext";
 import { handleDeleteTask } from "@/utility/deleteFunction";
 import { handleEditTask } from "@/utility/updateFunction";
-import { updateCompleted } from "@/database/taskFunction";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { TaskList } from "../taskWork/taskUIValue/TaskList";
 import AllTasksModal from "./AllTaskModal";
 
 type props = {
-  activeCategory: string
+  activeCategory: string;
   setShowUpdateTaskForm: React.Dispatch<React.SetStateAction<boolean>>;
   setTask: React.Dispatch<React.SetStateAction<Task | null>>;
-}
+};
 
-export default function TodayTodo({activeCategory, setShowUpdateTaskForm, setTask}: props) {
-  const{ todayTasks, updateTodayTask } = useTodayTasks();
+export default function TodayTodo({
+  activeCategory,
+  setShowUpdateTaskForm,
+  setTask,
+}: props) {
+  const { todayTasks, updateTodayTask } = useTodayTasks();
 
-  const [showAllToday, setShowAllToday] = useState(false)
+  const [showAllToday, setShowAllToday] = useState(false);
 
   const seeAllHandler = () => {
-    setShowAllToday(true)
+    setShowAllToday(true);
   };
 
-  const filteredTasks = 
-    activeCategory === "All" ? 
-      todayTasks :  todayTasks.filter((task) => task.category === activeCategory);
+  const filteredTasks =
+    activeCategory === "All"
+      ? todayTasks
+      : todayTasks.filter((task) => task.category === activeCategory);
 
   const handleToggleComplete = async (id: number, completed: boolean) => {
     await updateCompleted(id, completed);
@@ -38,18 +43,24 @@ export default function TodayTodo({activeCategory, setShowUpdateTaskForm, setTas
     <>
       <ScrollView style={todo.taskSeparator}>
         <View style={[commonStyles.cardHeaderLayout, todo.headerLayout]}>
-          <Text style={todo.title}>
-            Today
-          </Text>
+          <Text style={todo.title}>Today</Text>
           <Pressable onPress={seeAllHandler}>
-            <Text style={todo.sellAllText}>
-              See All
-            </Text>
+            <Text style={todo.sellAllText}>See All</Text>
           </Pressable>
-        </View>  
-          <View>  
-            <TaskList emptyMessage="No task today, Enjoy your rest!" allTask={filteredTasks.slice(0,5)} onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })} onDeleteTask={(task) => handleDeleteTask({ task, refresh:updateTodayTask })} onToggleComplete={handleToggleComplete} />
-          </View>
+        </View>
+        <View>
+          <TaskList
+            emptyMessage="No task today, Enjoy your rest!"
+            allTask={filteredTasks.slice(0, 5)}
+            onEditTask={(task) =>
+              handleEditTask({ task, setShowUpdateTaskForm, setTask })
+            }
+            onDeleteTask={(task) =>
+              handleDeleteTask({ task, refresh: updateTodayTask })
+            }
+            onToggleComplete={handleToggleComplete}
+          />
+        </View>
       </ScrollView>
 
       <AllTasksModal
@@ -59,13 +70,15 @@ export default function TodayTodo({activeCategory, setShowUpdateTaskForm, setTas
         emptyMessage="No more today task"
         tasks={filteredTasks}
         activeCategory={activeCategory}
-        onEditTask={(task) => handleEditTask({ task, setShowUpdateTaskForm, setTask })}
-        onDeleteTask={(task) => handleDeleteTask({ task, refresh: updateTodayTask })}
+        onEditTask={(task) =>
+          handleEditTask({ task, setShowUpdateTaskForm, setTask })
+        }
+        onDeleteTask={(task) =>
+          handleDeleteTask({ task, refresh: updateTodayTask })
+        }
         onToggleComplete={handleToggleComplete}
       />
-
     </>
-    
   );
 }
 

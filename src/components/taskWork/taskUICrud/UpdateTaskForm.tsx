@@ -1,19 +1,18 @@
-import Category from "@/components/taskWork/taskManipulationComponent/Category";
-import DateField from "@/components/taskWork/taskManipulationComponent/Date";
-import EndTime from "@/components/taskWork/taskManipulationComponent/EndTime";
-import StartTime from "@/components/taskWork/taskManipulationComponent/StartTime";
-import Title from "@/components/taskWork/taskManipulationComponent/Title";
+import Category from "@/components/taskWork/formElements/Category";
+import DateField from "@/components/taskWork/formElements/Date";
+import EndTime from "@/components/taskWork/formElements/EndTime";
+import StartTime from "@/components/taskWork/formElements/StartTime";
+import Title from "@/components/taskWork/formElements/Title";
 import { useTodayTasks, useUpcomingTasks } from "@/context/taskContext";
 import { updateTask } from "@/database/taskFunction";
 import { commonStyles } from "@/styles/common";
-import { getTodayDate, formatDateToISO } from "@/utility/dateFormat";
+import { Task } from "@/types/taskType";
+import { getTodayDate } from "@/utility/dateFormat";
 import { timeConflict } from "@/utility/timeConflict";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import Importance from "./taskManipulationComponent/Importance";
-import { Task } from "@/types/taskType";
-
+import Importance from "../formElements/Importance";
 
 type CreateTaskFormProps = {
   setShowUpdateTaskForm: React.Dispatch<React.SetStateAction<boolean>>;
@@ -83,7 +82,13 @@ export function UpdateTaskForm({
 
     const [month, day, year] = formData.date.split("/");
     const formattedDate = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-    updateTask(formattedDate, formData.time, formData.endTime, task?.id ?? 0, formData.isImportant);
+    updateTask(
+      formattedDate,
+      formData.time,
+      formData.endTime,
+      task?.id ?? 0,
+      formData.isImportant,
+    );
     updateTodayTask();
     updateUpcomingTask();
     setShowUpdateTaskForm(false);
@@ -99,10 +104,7 @@ export function UpdateTaskForm({
           </Pressable>
         </View>
 
-        <Title 
-          formData={formData} 
-          updateForm={updateForm} 
-        />
+        <Title formData={formData} updateForm={updateForm} />
         <StartTime
           formData={formData}
           updateForm={updateForm}
@@ -119,7 +121,7 @@ export function UpdateTaskForm({
           formData={formData}
           updateForm={updateForm}
           showDatePicker={showDatePicker}
-          setShowDatePicker={setShowDatePicker}    
+          setShowDatePicker={setShowDatePicker}
         />
         <Category
           formData={formData}
@@ -127,10 +129,7 @@ export function UpdateTaskForm({
           showCategoryPicker={showCategoryPicker}
           setShowCategoryPicker={setShowCategoryPicker}
         />
-        <Importance 
-          formData={formData}
-          updateForm={updateForm}
-        />
+        <Importance formData={formData} updateForm={updateForm} />
         <Pressable style={styles.saveButton} onPress={handleUpdateTask}>
           <Text style={styles.saveText}>Confirm</Text>
         </Pressable>

@@ -1,9 +1,9 @@
-import Category from "@/components/taskWork/taskManipulationComponent/Category";
-import DateField from "@/components/taskWork/taskManipulationComponent/Date";
-import EndTime from "@/components/taskWork/taskManipulationComponent/EndTime";
-import StartTime from "@/components/taskWork/taskManipulationComponent/StartTime";
-import Title from "@/components/taskWork/taskManipulationComponent/Title";
-import Importance from "@/components/taskWork/taskManipulationComponent/Importance";  
+import Category from "@/components/taskWork/formElements/Category";
+import DateField from "@/components/taskWork/formElements/Date";
+import EndTime from "@/components/taskWork/formElements/EndTime";
+import Importance from "@/components/taskWork/formElements/Importance";
+import StartTime from "@/components/taskWork/formElements/StartTime";
+import Title from "@/components/taskWork/formElements/Title";
 import { useTodayTasks, useUpcomingTasks } from "@/context/taskContext";
 import { createTask } from "@/database/taskFunction";
 import { commonStyles } from "@/styles/common";
@@ -91,7 +91,7 @@ export function CreateTaskForm({ setShowCreateTaskForm }: CreateTaskFormProps) {
       formData.endTime,
       formattedDate,
       formData.category,
-      isImportantValue
+      isImportantValue,
     );
     updateTodayTask();
     updateUpcomingTask();
@@ -111,10 +111,7 @@ export function CreateTaskForm({ setShowCreateTaskForm }: CreateTaskFormProps) {
           </Pressable>
         </View>
 
-        <Title 
-          formData={formData} 
-          updateForm={updateForm} 
-        />
+        <Title formData={formData} updateForm={updateForm} />
         <StartTime
           formData={formData}
           updateForm={updateForm}
@@ -139,10 +136,7 @@ export function CreateTaskForm({ setShowCreateTaskForm }: CreateTaskFormProps) {
           showCategoryPicker={showCategoryPicker}
           setShowCategoryPicker={setShowCategoryPicker}
         />
-        <Importance
-          formData={formData}
-          updateForm={updateForm}
-        />
+        <Importance formData={formData} updateForm={updateForm} />
         <Pressable style={styles.saveButton} onPress={handleSaveTask}>
           <Text style={styles.saveText}>Save task</Text>
         </Pressable>

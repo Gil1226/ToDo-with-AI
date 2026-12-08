@@ -1,18 +1,20 @@
+import { useTodayTasks, useUpcomingTasks } from "@/context/taskContext";
+import { colors } from "@/styles/colors";
+import { Ionicons } from "@expo/vector-icons";
 import {
+  KeyboardAvoidingView,
   Modal,
-  View,
-  Text,
+  Platform,
   Pressable,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
+  Text,
+  View,
 } from "react-native";
-import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import { colors } from "@/styles/colors";
-import AIChatbot from "../taskWork/aiAssistant/aiChatbot";
-import { useTodayTasks, useUpcomingTasks } from "@/context/taskContext";
-import { updateCompleted } from "@/database/taskFunction";
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import AIChatbot from "./aiChatbot";
 
 type Props = {
   visible: boolean;
@@ -49,11 +51,7 @@ function ChatSheet({ onClose }: { onClose: () => void }) {
           accessibilityLabel="Close AI assistant"
           style={({ pressed }) => pressed && styles.pressed}
         >
-          <Ionicons
-            name="close-circle"
-            size={30}
-            color={colors.primary}
-          />
+          <Ionicons name="close-circle" size={30} color={colors.primary} />
         </Pressable>
       </View>
 
@@ -64,11 +62,7 @@ function ChatSheet({ onClose }: { onClose: () => void }) {
 
 export default function AIChatbotModal({ visible, onClose }: Props) {
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaProvider>
         <ChatSheet onClose={onClose} />
       </SafeAreaProvider>

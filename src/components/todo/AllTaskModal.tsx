@@ -1,10 +1,19 @@
-import { ScrollView, StyleSheet, Text, View, Pressable, Modal } from "react-native";
-import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
+import { TaskList } from "@/components/taskWork/taskUIValue/TaskList";
 import { colors } from "@/styles/colors";
-import { TaskList } from "@/components/taskWork/TaskList";
 import { Task } from "@/types/taskType";
-import { updateCompleted } from "@/database/taskFunction";
+import { Ionicons } from "@expo/vector-icons";
+import {
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from "react-native";
+import {
+    SafeAreaProvider,
+    useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 type AllTasksModalProps = {
   visible: boolean;
@@ -15,7 +24,7 @@ type AllTasksModalProps = {
   activeCategory?: string;
   onEditTask: (task: Task) => void;
   onDeleteTask: (task: Task) => void;
-  onToggleComplete?: (id: number, completed: boolean) => void;  
+  onToggleComplete?: (id: number, completed: boolean) => void;
 };
 
 type SheetProps = Omit<AllTasksModalProps, "visible">;
@@ -41,7 +50,7 @@ function AllTasksSheet({
 }: SheetProps) {
   const insets = useSafeAreaInsets();
   const handleToggleComplete = async (id: number, completed: boolean) => {
-    onToggleComplete && await onToggleComplete(id, completed);     
+    onToggleComplete && (await onToggleComplete(id, completed));
   };
 
   return (
@@ -88,7 +97,10 @@ function AllTasksSheet({
   );
 }
 
-export default function AllTasksModal({ visible, ...sheetProps }: AllTasksModalProps) {
+export default function AllTasksModal({
+  visible,
+  ...sheetProps
+}: AllTasksModalProps) {
   return (
     <Modal
       visible={visible}
